@@ -1,0 +1,546 @@
+{
+  "entities": {
+    "Admin": {
+      "title": "Admin",
+      "description": "Authorized system administrator record.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "grantedAt"]
+    },
+    "Provider": {
+      "title": "Provider",
+      "description": "Verified healthcare provider directory entry.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "specialty": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "licenseCode": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "specialty", "licenseCode", "active", "createdAt", "updatedAt"]
+    },
+    "User": {
+      "title": "User",
+      "description": "Non-PII application user profile and role assignment.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "role": {
+          "type": "string",
+          "enum": ["patient", "provider"]
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII document for a user.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "dob": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "emergencyContact": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "updatedAt"]
+    },
+    "Patient": {
+      "title": "Patient",
+      "description": "Electronic health record master patient chart.",
+      "type": "object",
+      "properties": {
+        "patientUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "providerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "mrn": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 24,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "age": {
+          "type": "integer"
+        },
+        "sex": {
+          "type": "string",
+          "enum": ["Female", "Male", "Non-binary", "Other"]
+        },
+        "bloodType": {
+          "type": "string",
+          "enum": ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-", "Unknown"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["stable", "monitoring", "urgent"]
+        },
+        "allergies": {
+          "type": "array"
+        },
+        "chronicConditions": {
+          "type": "array",
+          "description": "Previous and chronic medical conditions."
+        },
+        "currentSymptoms": {
+          "type": "array",
+          "description": "Active patient symptoms."
+        },
+        "currentMedications": {
+          "type": "array",
+          "description": "Current medicines and dosages."
+        },
+        "latestVitals": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "patientUid",
+        "providerUid",
+        "fullName",
+        "mrn",
+        "age",
+        "sex",
+        "bloodType",
+        "status",
+        "allergies",
+        "chronicConditions",
+        "latestVitals",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MedicalRecord": {
+      "title": "MedicalRecord",
+      "description": "Real-time clinical note, lab result, prescription, or vitals entry.",
+      "type": "object",
+      "properties": {
+        "patientId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "authorRole": {
+          "type": "string",
+          "enum": ["patient", "provider"]
+        },
+        "type": {
+          "type": "string",
+          "enum": ["lab_result", "clinical_note", "prescription", "imaging", "vitals"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 2500
+        },
+        "metricsText": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "urgency": {
+          "type": "string",
+          "enum": ["routine", "attention", "critical"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "patientId",
+        "authorUid",
+        "authorName",
+        "authorRole",
+        "type",
+        "title",
+        "summary",
+        "urgency",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AiDiagnosis": {
+      "title": "AiDiagnosis",
+      "description": "Gemini AI diagnostic report evaluation and clinician sign-off record.",
+      "type": "object",
+      "properties": {
+        "patientId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reportTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "reportInputText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "riskLevel": {
+          "type": "string",
+          "enum": ["low", "moderate", "high", "critical"]
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 2000
+        },
+        "primaryFindings": {
+          "type": "array"
+        },
+        "differentialInsights": {
+          "type": "array"
+        },
+        "recommendedActions": {
+          "type": "array"
+        },
+        "suggestedFollowUpWindow": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "clinicianReviewed": {
+          "type": "boolean"
+        },
+        "clinicianNotes": {
+          "type": "string",
+          "maxLength": 1200
+        },
+        "reviewedByUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "patientId",
+        "authorUid",
+        "reportTitle",
+        "reportInputText",
+        "riskLevel",
+        "summary",
+        "primaryFindings",
+        "differentialInsights",
+        "recommendedActions",
+        "suggestedFollowUpWindow",
+        "clinicianReviewed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Automated AI-assisted appointment scheduling record.",
+      "type": "object",
+      "properties": {
+        "patientId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "patientUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "providerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "patientName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "providerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 500
+        },
+        "urgency": {
+          "type": "string",
+          "enum": ["routine", "priority", "urgent"]
+        },
+        "scheduledStart": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 40
+        },
+        "durationMinutes": {
+          "type": "integer"
+        },
+        "visitType": {
+          "type": "string",
+          "enum": ["telehealth", "in_person"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["requested", "confirmed", "rescheduled", "completed", "cancelled"]
+        },
+        "aiSchedulingRationale": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "preVisitChecklist": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "patientId",
+        "patientUid",
+        "providerUid",
+        "patientName",
+        "providerName",
+        "reason",
+        "urgency",
+        "scheduledStart",
+        "durationMinutes",
+        "visitType",
+        "status",
+        "preVisitChecklist",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Immutable provider-patient care communication message.",
+      "type": "object",
+      "properties": {
+        "patientId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "senderRole": {
+          "type": "string",
+          "enum": ["patient", "provider"]
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1500
+        },
+        "relatedAppointmentId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "patientId",
+        "senderUid",
+        "senderName",
+        "senderRole",
+        "body",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/Admin" },
+      "description": "Admin UID allowlist for system management."
+    },
+    "/providers/{userId}": {
+      "schema": { "$ref": "#/entities/Provider" },
+      "description": "Verified clinical providers directory."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Non-PII user profiles with RBAC role."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated PII document for user contact details."
+    },
+    "/patients/{patientId}": {
+      "schema": { "$ref": "#/entities/Patient" },
+      "description": "Master patient EHR chart and current vitals."
+    },
+    "/patients/{patientId}/records/{recordId}": {
+      "schema": { "$ref": "#/entities/MedicalRecord" },
+      "description": "Real-time clinical medical records for a patient."
+    },
+    "/patients/{patientId}/diagnoses/{diagnosisId}": {
+      "schema": { "$ref": "#/entities/AiDiagnosis" },
+      "description": "AI diagnostic report assessments and clinician reviews."
+    },
+    "/patients/{patientId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Secure provider-patient care communication thread."
+    },
+    "/appointments/{appointmentId}": {
+      "schema": { "$ref": "#/entities/Appointment" },
+      "description": "Automated appointment scheduling entries."
+    }
+  }
+}

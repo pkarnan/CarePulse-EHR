@@ -1,0 +1,6 @@
+{
+  "name": "CarePulse EHR",
+  "description": "Android-first Patient EHR system with real-time medical records, AI diagnostic report analysis, automated appointment scheduling, and secure provider-patient communication.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

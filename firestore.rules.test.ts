@@ -1,0 +1,98 @@
+/**
+ * Verification test suite specification for CarePulse EHR Firestore Security Rules.
+ * Run with @firebase/rules-unit-testing against Firestore Emulator if available.
+ */
+export const dirtyDozenPayloads = [
+  {
+    name: '1. Self-Assigned Provider Role',
+    path: '/users/patient_1',
+    op: 'create',
+    auth: { uid: 'patient_1', email: 'alice@example.com', email_verified: true },
+    payload: { uid: 'patient_1', displayName: 'Alice', role: 'provider' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '2. Shadow Field Injection on Patient Chart',
+    path: '/patients/pat_1',
+    op: 'create',
+    auth: { uid: 'patient_1', email: 'alice@example.com', email_verified: true },
+    payload: { isVerified: true, patientUid: 'patient_1' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '3. Spoofed Admin Email (email_verified: false)',
+    path: '/providers/prov_fake',
+    op: 'create',
+    auth: { uid: 'attacker', email: 'pkarnan35@gmail.com', email_verified: false },
+    payload: { uid: 'prov_fake', displayName: 'Fake MD', specialty: 'Cardiology', licenseCode: '000', active: true },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '4. PII Cross-User Read',
+    path: '/users/patient_2/private/info',
+    op: 'get',
+    auth: { uid: 'patient_1', email: 'alice@example.com', email_verified: true },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '5. Unfiltered Patient Collection Scrape',
+    path: '/patients',
+    op: 'list',
+    auth: { uid: 'patient_1', email: 'alice@example.com', email_verified: true },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '6. Path ID Poisoning (>128 chars)',
+    path: `/patients/${'a'.repeat(200)}`,
+    op: 'create',
+    auth: { uid: 'patient_1', email: 'alice@example.com', email_verified: true },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '7. Orphaned Medical Record',
+    path: '/patients/nonexistent_patient_999/records/rec_1',
+    op: 'create',
+    auth: { uid: 'patient_1', email: 'alice@example.com', email_verified: true },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '8. Patient Impersonating Provider Note',
+    path: '/patients/pat_1/records/rec_2',
+    op: 'create',
+    auth: { uid: 'patient_1', email: 'alice@example.com', email_verified: true },
+    payload: { authorRole: 'provider', authorUid: 'patient_1' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '9. Client Timestamp Forgery',
+    path: '/patients/pat_1/messages/msg_1',
+    op: 'create',
+    auth: { uid: 'patient_1', email: 'alice@example.com', email_verified: true },
+    payload: { createdAt: '2020-01-01T00:00:00Z' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '10. Terminal Appointment Tampering',
+    path: '/appointments/appt_completed',
+    op: 'update',
+    auth: { uid: 'patient_1', email: 'alice@example.com', email_verified: true },
+    payload: { status: 'confirmed' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '11. Oversized Array Exhaustion (>10 allergies)',
+    path: '/patients/pat_1',
+    op: 'update',
+    auth: { uid: 'patient_1', email: 'alice@example.com', email_verified: true },
+    payload: { allergies: Array.from({ length: 15 }, (_, i) => `Allergy ${i}`) },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '12. Patient Modifying Clinician Sign-Off',
+    path: '/patients/pat_1/diagnoses/dx_1',
+    op: 'update',
+    auth: { uid: 'patient_1', email: 'alice@example.com', email_verified: true },
+    payload: { clinicianReviewed: true, clinicianNotes: 'Self approved' },
+    expected: 'PERMISSION_DENIED',
+  },
+];
